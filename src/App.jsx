@@ -1,20 +1,40 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import BookList from './components/BookList.jsx'
 import './App.css'
 
-const books = [
-  { id: 1, title: 'To Kill a Mockingbird', author: 'Harper Lee', status: 'Read' },
-  { id: 2, title: '1984', author: 'George Orwell', status: 'Reading' },
-  { id: 3, title: 'Pride and Prejudice', author: 'Jane Austen', status: 'Want to read' },
-  { id: 4, title: 'The Hobbit', author: 'J.R.R. Tolkien', status: 'Read' },
-]
+const API_URL = import.meta.env.VITE_API_URL
 
 function App() {
+  const [books, setBooks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/books`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`)
+        }
+        return res.json()
+      })
+      .then((data) => setBooks(data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false))
+  }, [])
 
   const filteredBooks = books.filter((book) =>
     book.title.toLowerCase().includes(search.toLowerCase())
   )
+
+  let content
+  if (loading) {
+    content = <p>Loading books...</p>
+  } else if (error) {
+    content = <p>Could not load books. Please try again later.</p>
+  } else {
+    content = <BookList books={filteredBooks} />
+  }
 
   return (
     <div className="app">
@@ -26,7 +46,7 @@ function App() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      <BookList books={filteredBooks} />
+      {content}
     </div>
   )
 }

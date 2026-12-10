@@ -9,7 +9,7 @@ function BookList({ books }) {
     <div className="book-list">
       {books.map((book) => (
         <BookCard
-          key={book.id}
+          key={book._id}
           title={book.title}
           author={book.author}
           status={book.status}
